@@ -1,0 +1,21 @@
+source_file_path:
+- tensilelite/LayerNormGenerator.py
+- tensilelite/Tensile/Source/lib/source/ContractionSolution.cpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionSolution.hpp
+gen_file_path:
+- kernelgen/optimized_kernels/extop_layernorm/LayerNormGenerator.py
+- kernelgen/optimized_kernels/extop_layernorm/ContractionSolution.cpp
+- kernelgen/optimized_kernels/extop_layernorm/ContractionSolution.hpp
+target_kernel_functions:
+- layernorm_kernel
+- layernorm_forward_kernel
+- layernorm_backward_kernel
+- ContractionSolution_invoke
+compile_command:
+- ./install.sh -a gfx942 -c -k
+correctness_command:
+- build/release/clients/staging/hipblaslt-test --gtest_filter="*layernorm*"
+performance_command:
+- rocprof-compute profile -n kernelgen --path rocprof_compute_profile --no-roof --join-type kernel -b SQ -b TCP -b TCC -- build/release/clients/staging/hipblaslt-bench --api-method c -f layernorm -m 3000 -n 3000 --iters 10
+- rocprof-compute analyze --path rocprof_compute_profile -b 2
+

@@ -1,0 +1,24 @@
+source_file_path:
+- tensilelite/Tensile/Source/lib/source/ContractionSolution.cpp
+- tensilelite/Tensile/Source/lib/source/ContractionProblem.cpp
+- tensilelite/Tensile/Source/lib/source/Tensile.cpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionSolution.hpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionProblem.hpp
+gen_file_path:
+- kernelgen/optimized_kernels/matmul/ContractionSolution.cpp
+- kernelgen/optimized_kernels/matmul/ContractionProblem.cpp
+- kernelgen/optimized_kernels/matmul/Tensile.cpp
+- kernelgen/optimized_kernels/matmul/ContractionSolution.hpp
+- kernelgen/optimized_kernels/matmul/ContractionProblem.hpp
+target_kernel_functions:
+- matmul_kernel
+- ContractionSolution_invoke
+- gemm_kernel
+compile_command:
+- ./install.sh -a gfx942 -c -k
+correctness_command:
+- build/release/clients/staging/hipblaslt-test --gtest_filter="*matmul*"
+performance_command:
+- rocprof-compute profile -n kernelgen --path rocprof_compute_profile --no-roof --join-type kernel -b SQ -b TCP -b TCC -- build/release/clients/staging/hipblaslt-bench -f matmul -m 3000 -n 3000 -k 3000 --iters 10
+- rocprof-compute analyze --path rocprof_compute_profile -b 2
+

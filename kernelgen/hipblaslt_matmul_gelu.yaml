@@ -1,0 +1,27 @@
+source_file_path:
+- tensilelite/Tensile/Source/lib/source/ContractionSolution.cpp
+- tensilelite/Tensile/Source/lib/source/ContractionProblem.cpp
+- tensilelite/Tensile/Source/lib/source/Tensile.cpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionSolution.hpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionProblem.hpp
+- tensilelite/Tensile/Source/lib/include/Tensile/Activation.hpp
+gen_file_path:
+- kernelgen/optimized_kernels/matmul_gelu/ContractionSolution.cpp
+- kernelgen/optimized_kernels/matmul_gelu/ContractionProblem.cpp
+- kernelgen/optimized_kernels/matmul_gelu/Tensile.cpp
+- kernelgen/optimized_kernels/matmul_gelu/ContractionSolution.hpp
+- kernelgen/optimized_kernels/matmul_gelu/ContractionProblem.hpp
+- kernelgen/optimized_kernels/matmul_gelu/Activation.hpp
+target_kernel_functions:
+- matmul_gelu_kernel
+- gemm_gelu_kernel
+- ContractionSolution_invoke
+- activation_gelu
+compile_command:
+- ./install.sh -a gfx942 -c -k
+correctness_command:
+- build/release/clients/staging/hipblaslt-test --gtest_filter="*matmul*gelu*"
+performance_command:
+- rocprof-compute profile -n kernelgen --path rocprof_compute_profile --no-roof --join-type kernel -b SQ -b TCP -b TCC -- build/release/clients/staging/hipblaslt-bench -f matmul --activation-type gelu -m 3000 -n 3000 -k 3000 --iters 10
+- rocprof-compute analyze --path rocprof_compute_profile -b 2
+

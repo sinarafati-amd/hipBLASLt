@@ -1,0 +1,24 @@
+source_file_path:
+- tensilelite/Tensile/Source/lib/source/ContractionSolution.cpp
+- tensilelite/Tensile/Source/lib/source/ContractionProblem.cpp
+- tensilelite/Tensile/Source/lib/source/Tensile.cpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionSolution.hpp
+- tensilelite/Tensile/Source/lib/include/Tensile/ContractionProblem.hpp
+gen_file_path:
+- kernelgen/optimized_kernels/grouped_gemm/ContractionSolution.cpp
+- kernelgen/optimized_kernels/grouped_gemm/ContractionProblem.cpp
+- kernelgen/optimized_kernels/grouped_gemm/Tensile.cpp
+- kernelgen/optimized_kernels/grouped_gemm/ContractionSolution.hpp
+- kernelgen/optimized_kernels/grouped_gemm/ContractionProblem.hpp
+target_kernel_functions:
+- grouped_gemm_kernel
+- ContractionSolution_invoke
+- gemm_kernel
+compile_command:
+- ./install.sh -a gfx942 -c -k
+correctness_command:
+- build/release/clients/staging/hipblaslt-test --gtest_filter="*grouped*gemm*"
+performance_command:
+- rocprof-compute profile -n kernelgen --path rocprof_compute_profile --no-roof --join-type kernel -b SQ -b TCP -b TCC -- build/release/clients/staging/hipblaslt-bench --grouped_gemm -m 1024,2048,512 -n 1024,2048,512 -k 1024,2048,512 --iters 10
+- rocprof-compute analyze --path rocprof_compute_profile -b 2
+
